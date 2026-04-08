@@ -1,0 +1,709 @@
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triple-X Distro — Bukan Distro Biasa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=IBM+Plex+Mono:wght@400;600;700&amp;family=Oswald:wght@500;700&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brutal: {
+            black: '#0A0A0A',
+            white: '#FFFFFF',
+            red: '#FF2D2D',
+            yellow: '#FFD400',
+            ink: '#111111'
+          }
+        },
+        boxShadow: {
+          'brut': '8px 8px 0px 0px rgba(0,0,0,1)',
+          'brut-lg': '12px 12px 0px 0px rgba(0,0,0,1)',
+          'brut-red': '8px 8px 0px 0px #FF2D2D',
+        },
+        borderRadius: {
+          'brut': '0.25rem'
+        }
+      }
+    },
+    corePlugins: { preflight: true }
+  }
+</script>
+<style>
+  :root { color-scheme: dark; }
+  html,body { height:100%; }
+  body {
+    background: #0b0b0b;
+    color: #fff;
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    letter-spacing: 0.02em;
+  }
+  .font-anton { font-family: 'Anton', Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif; letter-spacing: 0.02em; }
+  .font-oswald { font-family: 'Oswald', Impact, sans-serif; letter-spacing: 0.03em; }
+
+  /* Neubrutalism basics */
+  .n-card {
+    background: #fff;
+    color: #0a0a0a;
+    border: 4px solid #000;
+    box-shadow: 8px 8px 0 #000;
+    border-radius: 6px;
+  }
+  .n-card-inv {
+    background: #0a0a0a;
+    color: #fff;
+    border: 4px solid #fff;
+    box-shadow: 8px 8px 0 #fff;
+    border-radius: 6px;
+  }
+  .n-btn {
+    display: inline-flex; align-items: center; gap:.6rem;
+    background:#fff; color:#000; border:4px solid #000;
+    box-shadow: 8px 8px 0 #000;
+    padding: .95rem 1.25rem;
+    font-weight: 800; letter-spacing:.06em; text-transform:uppercase;
+    transition: transform .08s ease, box-shadow .08s ease;
+    border-radius: 6px;
+  }
+  .n-btn:hover { transform: translate(-2px,-2px); box-shadow:12px 12px 0 #000; }
+  .n-btn:active { transform: translate(2px,2px); box-shadow:4px 4px 0 #000; }
+  .n-btn-red {
+    background:#ff2d2d; color:#000; border-color:#000; box-shadow:8px 8px 0 #000;
+  }
+  .n-btn-red:hover { box-shadow:12px 12px 0 #000; }
+  .n-pill {
+    display:inline-block; background:#ffd400; color:#000; border:3px solid #000;
+    box-shadow:6px 6px 0 #000; padding:.35rem .7rem; font-weight:800; text-transform:uppercase;
+  }
+  .n-sticker {
+    position:relative; background:#fff; color:#000; border:4px solid #000;
+    box-shadow:8px 8px 0 #000; transform: rotate(-3deg);
+  }
+  .n-tag {
+    display:inline-block; padding:.25rem .55rem; border:3px solid #000;
+    background:#fff; color:#000; box-shadow:5px 5px 0 #000; font-weight:800;
+  }
+
+  /* Grunge / noise overlay */
+  .grunge {
+    position: fixed; inset:0; pointer-events:none; z-index: 9999;
+    mix-blend-mode: multiply; opacity:.18;
+    background:
+      radial-gradient(1200px 800px at 20% 10%, rgba(255,255,255,.06), transparent 60%),
+      radial-gradient(900px 700px at 80% 90%, rgba(255,255,255,.05), transparent 60%),
+      url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'>\
+<filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter>\
+<rect width='100%' height='100%' filter='url(%23n)' opacity='0.35'/>\
+</svg>");
+    background-size: cover;
+  }
+
+  /* Marquee */
+  .marquee {
+    position: relative; overflow: hidden; white-space: nowrap;
+    border-top:4px solid #000; border-bottom:4px solid #000;
+    background:#fff; color:#000;
+  }
+  .marquee__inner {
+    display:inline-block; padding: .6rem 0; will-change: transform;
+    animation: marquee 18s linear infinite;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0) }
+    to { transform: translateX(-50%) }
+  }
+
+  /* Hero image treatment */
+  .hero-img {
+    position: relative; overflow: hidden;
+    border:6px solid #000; box-shadow: 14px 14px 0 #000; border-radius: 10px;
+    filter: contrast(1.05) saturate(1.05) brightness(0.95);
+  }
+  .hero-img::after {
+    content:""; position:absolute; inset:0;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.35) 40%, rgba(0,0,0,.55)),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 2px, transparent 2px 6px);
+    mix-blend-mode: multiply;
+  }
+
+  /* Raw, controlled chaos */
+  .tilt-1 { transform: rotate(-2.5deg); }
+  .tilt-2 { transform: rotate(2.2deg); }
+  .tilt-3 { transform: rotate(-1.3deg); }
+
+  /* Sticky WA */
+  .wa-sticky {
+    position: fixed; right: 16px; bottom: 16px; z-index: 60;
+    background:#25D366; color:#000; border:4px solid #000;
+    box-shadow:8px 8px 0 #000; border-radius: 999px; padding:.85rem 1rem;
+    font-weight:900; letter-spacing:.06em; text-transform:uppercase;
+  }
+  .wa-sticky:hover { transform: translate(-2px,-2px); box-shadow:12px 12px 0 #000; }
+
+  /* Fake live notif */
+  .live-notif {
+    position: fixed; left: 16px; bottom: 16px; z-index: 60;
+    background:#fff; color:#000; border:4px solid #000; box-shadow:8px 8px 0 #000;
+    padding:.65rem .9rem; font-weight:800; border-radius: 8px;
+    display:flex; align-items:center; gap:.6rem;
+    transform: translateY(120%); animation: popin 10s ease-in-out infinite;
+  }
+  @keyframes popin {
+    0% { transform: translateY(120%); opacity:0 }
+    6% { transform: translateY(0); opacity:1 }
+    18% { transform: translateY(0); opacity:1 }
+    24% { transform: translateY(120%); opacity:0 }
+    100% { transform: translateY(120%); opacity:0 }
+  }
+
+  /* Scribble underline */
+  .scribble {
+    position:relative; display:inline-block;
+  }
+  .scribble::after {
+    content:""; position:absolute; left:-4px; right:-4px; bottom:-8px; height:14px;
+    background:
+     radial-gradient(2px 2px at 10% 50%, #000 98%, transparent 100%),
+     radial-gradient(2px 2px at 30% 40%, #000 98%, transparent 100%),
+     radial-gradient(2px 2px at 55% 60%, #000 98%, transparent 100%),
+     radial-gradient(2px 2px at 80% 45%, #000 98%, transparent 100%);
+    background-size: 22px 14px;
+    filter: drop-shadow(2px 2px 0 #fff);
+  }
+
+  /* Utility */
+  .text-outline {
+    text-shadow:
+      -2px -2px 0 #000, 2px -2px 0 #000,
+      -2px  2px 0 #000, 2px  2px 0 #000;
+  }
+  .star { letter-spacing:.1em }
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.bottom-4{bottom:1rem}.left-4{left:1rem}.right-4{right:1rem}.top-4{top:1rem}.bottom-24{bottom:6rem}.left-10{left:2.5rem}.left-6{left:1.5rem}.right-10{right:2.5rem}.top-24{top:6rem}.top-40{top:10rem}.z-20{z-index:20}.z-30{z-index:30}.order-1{order:1}.order-2{order:2}.mx-6{margin-left:1.5rem;margin-right:1.5rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.ml-2{margin-left:0.5rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-\[280px\]{height:280px}.h-\[340px\]{height:340px}.h-full{height:100%}.w-full{width:100%}.max-w-7xl{max-width:80rem}.list-none{list-style-type:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.border-t-4{border-top-width:4px}.border-black{--tw-border-opacity:1;border-color:rgb(0 0 0 / var(--tw-border-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.object-cover{object-fit:cover}.p-0{padding:0px}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.\!px-3{padding-left:0.75rem !important;padding-right:0.75rem !important}.\!py-2{padding-top:0.5rem !important;padding-bottom:0.5rem !important}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-\[0\.95\]{line-height:0.95}.tracking-tight{letter-spacing:-0.025em}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.underline-offset-4{text-underline-offset:4px}.contrast-125{--tw-contrast:contrast(1.25);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.grayscale{--tw-grayscale:grayscale(100%);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.selection\:bg-brutal-red *::selection{--tw-bg-opacity:1;background-color:rgb(255 45 45 / var(--tw-bg-opacity, 1))}.selection\:text-black *::selection{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.selection\:bg-brutal-red::selection{--tw-bg-opacity:1;background-color:rgb(255 45 45 / var(--tw-bg-opacity, 1))}.selection\:text-black::selection{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:block{display:block}}@media (min-width: 768px){.md\:order-1{order:1}.md\:order-2{order:2}.md\:col-span-2{grid-column:span 2 / span 2}.md\:col-span-3{grid-column:span 3 / span 3}.md\:flex{display:flex}.md\:h-\[340px\]{height:340px}.md\:h-\[480px\]{height:480px}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.md\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.md\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:justify-between{justify-content:space-between}.md\:gap-8{gap:2rem}.md\:p-4{padding:1rem}.md\:p-5{padding:1.25rem}.md\:p-6{padding:1.5rem}.md\:p-7{padding:1.75rem}.md\:p-8{padding:2rem}.md\:px-6{padding-left:1.5rem;padding-right:1.5rem}.md\:py-10{padding-top:2.5rem;padding-bottom:2.5rem}.md\:py-12{padding-top:3rem;padding-bottom:3rem}.md\:py-14{padding-top:3.5rem;padding-bottom:3.5rem}.md\:py-16{padding-top:4rem;padding-bottom:4rem}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}.md\:text-5xl{font-size:3rem;line-height:1}.md\:text-6xl{font-size:3.75rem;line-height:1}.md\:text-7xl{font-size:4.5rem;line-height:1}.md\:text-base{font-size:1rem;line-height:1.5rem}.md\:text-lg{font-size:1.125rem;line-height:1.75rem}.md\:text-xl{font-size:1.25rem;line-height:1.75rem}}</style></head>
+<body class="selection:bg-brutal-red selection:text-black">
+
+<!-- GRUNGE OVERLAY -->
+<div class="grunge"></div>
+
+<!-- HEADER / STRIP -->
+<header class="relative z-30">
+  <div class="marquee">
+    <div class="marquee__inner text-sm md:text-base font-oswald uppercase">
+      <span class="mx-6">HARGA MASUK AKAL</span> •
+      <span class="mx-6">STYLE NAIK</span> •
+      <span class="mx-6">CUSTOMER BALIK LAGI</span> •
+      <span class="mx-6">STOCK TERBATAS</span> •
+      <span class="mx-6">ORIGINAL DISTRO</span> •
+      <span class="mx-6">HARGA MASUK AKAL</span> •
+      <span class="mx-6">STYLE NAIK</span> •
+      <span class="mx-6">CUSTOMER BALIK LAGI</span> •
+      <span class="mx-6">STOCK TERBATAS</span> •
+      <span class="mx-6">ORIGINAL DISTRO</span>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 md:px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="n-card px-3 py-2">
+        <span class="font-anton text-2xl md:text-3xl tracking-tight">XXX</span>
+      </div>
+      <div class="hidden sm:block n-tag">TRIPLE-X DISTRO</div>
+      <div class="n-pill">LOCAL LEGEND 🔥</div>
+    </div>
+    <nav class="hidden md:flex items-center gap-2">
+      <a href="#" onclick="return false" class="n-btn !px-3 !py-2 text-xs">DATANG KE TOKO</a>
+      <a href="#" onclick="return false" target="_blank" rel="noopener" class="n-btn n-btn-red !px-3 !py-2 text-xs">CHAT WHATSAPP</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section id="hero" class="relative z-20">
+  <div class="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-12">
+    <div class="grid md:grid-cols-2 gap-6 md:gap-8 items-center">
+
+      <!-- TEXT -->
+      <div class="order-2 md:order-1">
+        <div class="n-card p-4 md:p-6 tilt-1">
+          <div class="n-pill mb-3">BUKAN DISTRO BIASA</div>
+          <h1 class="font-anton text-5xl md:text-7xl leading-[0.95] uppercase">
+            INI TEMPAT LO <span class="scribble">NAIKIN STYLE</span>.
+          </h1>
+          <p class="mt-4 text-base md:text-lg font-semibold">
+            BARANG KEREN. HARGA MASUK AKAL. UDAH DIBUKTIIN SAMA PELANGGAN SETIA.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="#" onclick="return false" class="n-btn">
+              📍 DATANG KE TOKO
+            </a>
+            <a href="#" onclick="return false" target="_blank" rel="noopener" class="n-btn n-btn-red">
+              💬 CHAT WHATSAPP
+            </a>
+            <span class="n-tag">BEST SELLER</span>
+          </div>
+
+          <div class="mt-6 grid grid-cols-3 gap-3">
+            <div class="n-card p-3 text-center tilt-2">
+              <div class="font-anton text-2xl">XXX</div>
+              <div class="text-xs uppercase mt-1">Original Distro</div>
+            </div>
+            <div class="n-card p-3 text-center tilt-3">
+              <div class="font-anton text-2xl">🔥</div>
+              <div class="text-xs uppercase mt-1">Local Legend</div>
+            </div>
+            <div class="n-card p-3 text-center tilt-1">
+              <div class="font-anton text-2xl">💥</div>
+              <div class="text-xs uppercase mt-1">Harga Bersahabat</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RAW BADGES -->
+        <div class="mt-4 flex flex-wrap gap-2">
+          <span class="n-sticker px-3 py-2 text-sm uppercase">Streetwear</span>
+          <span class="n-sticker px-3 py-2 text-sm uppercase" style="transform:rotate(4deg)">Hoodie</span>
+          <span class="n-sticker px-3 py-2 text-sm uppercase" style="transform:rotate(-6deg)">Kaos</span>
+        </div>
+      </div>
+
+      <!-- IMAGE -->
+      <div class="order-1 md:order-2">
+        <div class="hero-img">
+          <img src="https://lh3.googleusercontent.com/gps-cs-s/AHVAwepg4a-FUkO835_lgYLtM-JTUekf9hIkC68BHbSNF3TMIC_in_yJW2cWwenPK0yr6UdsY0woO5nys3NFGO3tYAL7EhRq1hXkapAe6S4SXgyePnOiylZfzOB3T2I2LQyO--ZlzGUT=s563-k-no" alt="Triple-X Distro Storefront" class="w-full h-[340px] md:h-[480px] object-cover">
+          <!-- Stickers on image -->
+          <div class="absolute top-4 left-4 n-sticker px-3 py-2">
+            <span class="font-anton text-xl">XXX</span>
+          </div>
+          <div class="absolute top-4 right-4 n-tag">LOCAL PRIDE</div>
+          <div class="absolute bottom-4 left-4 n-pill">VISIT US</div>
+          <div class="absolute bottom-4 right-4 n-card p-2">
+            <div class="text-xs uppercase font-bold">Jl. Tugu Karya I No.79</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF (GOOGLE STYLE) -->
+<section id="social-proof" class="relative z-20 py-10 md:py-14">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="n-card p-4 md:p-6 tilt-2">
+      <div class="flex items-center justify-between gap-4">
+        <h2 class="font-anton text-3xl md:text-5xl uppercase">UDAH BANYAK YANG COBA.</h2>
+        <div class="n-tag star text-xl">★★★★★</div>
+      </div>
+
+      <div class="mt-6 grid md:grid-cols-3 gap-4">
+        <!-- Review cards -->
+        <div class="n-card p-4">
+          <div class="flex items-center justify-between">
+            <div class="font-bold">Toko langganan banget</div>
+            <div class="text-xs n-tag">Google</div>
+          </div>
+          <div class="mt-2 text-sm">“Gak ada lagi selain Triple-X!”</div>
+          <div class="mt-3 star">★★★★★</div>
+        </div>
+
+        <div class="n-card p-4 tilt-1">
+          <div class="flex items-center justify-between">
+            <div class="font-bold">Barang bagus</div>
+            <div class="text-xs n-tag">Google</div>
+          </div>
+          <div class="mt-2 text-sm">“Harga sesuai kualitas. Puas banget.”</div>
+          <div class="mt-3 star">★★★★★</div>
+        </div>
+
+        <div class="n-card p-4 tilt-3">
+          <div class="flex items-center justify-between">
+            <div class="font-bold">Harga bersahabat</div>
+            <div class="text-xs n-tag">Google</div>
+          </div>
+          <div class="mt-2 text-sm">“Kualitas mantap! Balik lagi terus.”</div>
+          <div class="mt-3 star">★★★★★</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT BRAND -->
+<section id="about" class="relative z-20 py-6 md:py-10">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="grid md:grid-cols-5 gap-6">
+      <div class="md:col-span-3">
+        <div class="n-card-inv p-5 md:p-7">
+          <div class="n-pill mb-3">TRIPLE-X DISTRO</div>
+          <h3 class="font-anton text-4xl md:text-6xl uppercase leading-[0.95] text-outline">
+            DISTRO LOKAL RASA PREMIUM.
+          </h3>
+          <p class="mt-4 text-base md:text-lg">
+            Gak cuma jual baju—tapi jual <b>style</b>. Dari harga santai sampai kualitas
+            yang bikin balik lagi. Dibangun buat yang ngerti arti <b>local pride</b> &amp; hype.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <span class="n-tag">Streetwear</span>
+            <span class="n-tag">Authentic</span>
+            <span class="n-tag">Raw</span>
+            <span class="n-tag">Underground</span>
+          </div>
+        </div>
+      </div>
+      <div class="md:col-span-2">
+        <div class="n-card p-5 h-full tilt-2">
+          <div class="font-anton text-3xl uppercase mb-2">MANIFESTO</div>
+          <ul class="space-y-3 text-sm md:text-base list-none">
+            <li class="flex gap-3"><span class="n-tag">1</span><span>Bikin yang <b>berani</b> dipakai, bukan sekadar ikut tren.</span></li>
+            <li class="flex gap-3"><span class="n-tag">2</span><span>Kualitas dijaga, harga tetap <b>masuk akal</b>.</span></li>
+            <li class="flex gap-3"><span class="n-tag">3</span><span>Local first. Community always.</span></li>
+          </ul>
+          <div class="mt-5 n-sticker px-3 py-2 inline-block">LOCAL LEGEND 🔥</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT VIBES (not catalog, branding) -->
+<section id="vibes" class="relative z-20 py-8 md:py-12">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="n-card p-4 md:p-6 tilt-1">
+      <div class="flex items-center justify-between gap-4">
+        <h3 class="font-anton text-3xl md:text-5xl uppercase">STYLE LO DIMULAI DARI SINI</h3>
+        <div class="n-pill">VIBES</div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="n-card p-4 text-center tilt-3">
+          <div class="font-anton text-2xl">KAOS</div>
+          <div class="text-xs uppercase mt-2 n-tag">Daily Weapon</div>
+        </div>
+        <div class="n-card p-4 text-center tilt-2">
+          <div class="font-anton text-2xl">HOODIE</div>
+          <div class="text-xs uppercase mt-2 n-tag">Street Armor</div>
+        </div>
+        <div class="n-card p-4 text-center tilt-1">
+          <div class="font-anton text-2xl">STREETWEAR</div>
+          <div class="text-xs uppercase mt-2 n-tag">Fit Check</div>
+        </div>
+        <div class="n-card p-4 text-center tilt-3">
+          <div class="font-anton text-2xl">OUTFIT</div>
+          <div class="text-xs uppercase mt-2 n-tag">Everyday Flex</div>
+        </div>
+      </div>
+
+      <div class="mt-6 n-card-inv p-4 md:p-5">
+        <p class="text-sm md:text-base">
+          Semua dipilih buat lo yang gak mau keliatan biasa. Potongan pas, bahan enak, desain berani.
+          <span class="n-tag ml-2">NO BASIC</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why" class="relative z-20 py-6 md:py-10">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="n-card p-5 md:p-7 tilt-2">
+        <h3 class="font-anton text-4xl md:text-5xl uppercase">KENAPA DISINI?</h3>
+        <ul class="mt-4 space-y-3">
+          <li class="flex items-start gap-3"><span class="n-tag">✔</span><span><b>Harga masuk akal</b> — dompet aman, style naik.</span></li>
+          <li class="flex items-start gap-3"><span class="n-tag">✔</span><span><b>Kualitas terjaga</b> — balik lagi, bukan cuma sekali.</span></li>
+          <li class="flex items-start gap-3"><span class="n-tag">✔</span><span><b>Sudah terbukti</b> — banyak yang repeat order.</span></li>
+          <li class="flex items-start gap-3"><span class="n-tag">✔</span><span><b>Pelayanan ramah</b> — ngobrol enak, fast respon.</span></li>
+          <li class="flex items-start gap-3"><span class="n-tag">✔</span><span><b>Customer balik lagi</b> — itu bukti paling jujur.</span></li>
+        </ul>
+        <div class="mt-5 flex gap-2">
+          <span class="n-sticker px-3 py-2">BEST PRICE 💥</span>
+          <span class="n-sticker px-3 py-2" style="transform:rotate(6deg)">ORIGINAL DISTRO</span>
+        </div>
+      </div>
+
+      <div class="n-card-inv p-5 md:p-7 tilt-1">
+        <div class="font-anton text-3xl uppercase mb-3">RAW TESTIMONIALS</div>
+        <div class="space-y-3 text-sm md:text-base">
+          <div class="n-card p-3">"Recommended banget, gak nyesel belanja di sini."</div>
+          <div class="n-card p-3">"Harga gak bohong, kualitas dapet."</div>
+          <div class="n-card p-3">"Toko pas buat kantong tapi tetap keren."</div>
+          <div class="n-card p-3">"Datang langsung, cobain langsung, gas langsung."</div>
+        </div>
+        <div class="mt-4 flex items-center gap-2">
+          <span class="n-pill">HEAR THE STREETS</span>
+          <span class="n-tag">REAL TALK</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section id="location" class="relative z-20 py-8 md:py-12">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="n-card p-4 md:p-6 tilt-3">
+      <div class="flex items-center justify-between gap-4">
+        <h3 class="font-anton text-3xl md:text-5xl uppercase">DATANG LANGSUNG 🔥</h3>
+        <div class="n-tag">MAPS READY</div>
+      </div>
+
+      <div class="mt-6 grid md:grid-cols-2 gap-6">
+        <div class="n-card-inv p-4 md:p-5">
+          <div class="font-anton text-2xl uppercase">ALAMAT</div>
+          <p class="mt-2 text-lg md:text-xl">
+            Jl. Tugu Karya I No.79<br>
+            Cipondoh, Kota Tangerang
+          </p>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <a href="#" onclick="return false" target="_blank" rel="noopener" class="n-btn">
+              BUKA DI GOOGLE MAPS
+            </a>
+            <a href="#" onclick="return false" target="_blank" rel="noopener" class="n-btn n-btn-red">
+              TANYA ARAH (WA)
+            </a>
+          </div>
+          <div class="mt-5 text-sm">
+            Hook: Liat langsung. Pilih langsung. <b>Gas langsung</b>.
+          </div>
+        </div>
+
+        <div class="n-card p-0 overflow-hidden">
+          <!-- Embedded map (query-based) -->
+          <iframe title="Triple-X Distro Map" src="https://www.google.com/maps?q=Triple-X+Distro+Jl.+Tugu+Karya+I+No.79+Cipondoh+Kota+Tangerang&amp;output=embed" class="w-full h-[280px] md:h-[340px] grayscale contrast-125" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+          <div class="p-3 md:p-4 flex items-center justify-between">
+            <span class="n-tag">OFFLINE STORE</span>
+            <span class="text-xs uppercase">Parking area available • Walk-ins welcome</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- URGENCY -->
+<section id="urgency" class="relative z-20 py-6 md:py-10">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="n-card-inv p-5 md:p-7 tilt-2">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h3 class="font-anton text-4xl md:text-6xl uppercase">JANGAN KELAMAAN.</h3>
+          <p class="mt-2 text-base md:text-lg">
+            Barang cepat habis. Yang bagus biasanya gak nunggu lama.
+          </p>
+        </div>
+        <div class="flex gap-2">
+          <span class="n-pill">STOCK TERBATAS</span>
+          <span class="n-tag">DROP CEPAT</span>
+        </div>
+      </div>
+
+      <div class="mt-5 grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="n-card p-3 text-center">
+          <div class="text-xs uppercase">Size favorit</div>
+          <div class="font-anton text-xl mt-1">SOLD OUT</div>
+        </div>
+        <div class="n-card p-3 text-center tilt-1">
+          <div class="text-xs uppercase">Warna best</div>
+          <div class="font-anton text-xl mt-1">LIMITED</div>
+        </div>
+        <div class="n-card p-3 text-center tilt-3">
+          <div class="text-xs uppercase">Restock</div>
+          <div class="font-anton text-xl mt-1">RARE</div>
+        </div>
+        <div class="n-card p-3 text-center tilt-2">
+          <div class="text-xs uppercase">Hari ini</div>
+          <div class="font-anton text-xl mt-1">NOW OR NEVER</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section id="final-cta" class="relative z-20 py-10 md:py-16">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="n-card p-6 md:p-8">
+      <div class="grid md:grid-cols-2 gap-6 items-center">
+        <div>
+          <div class="n-pill mb-3">SIAP UPGRADE STYLE?</div>
+          <h3 class="font-anton text-4xl md:text-6xl uppercase leading-[0.95]">
+            UDAH WAKTUNYA LO BEDA.
+          </h3>
+          <p class="mt-3 text-base md:text-lg">
+            Chat sekarang atau mampir langsung. Gak usah ragu—tim Triple-X siap bantu.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <a href="#" onclick="return false" target="_blank" rel="noopener" class="n-btn n-btn-red">
+              👉 CHAT SEKARANG
+            </a>
+            <a href="#" onclick="return false" class="n-btn">
+              👉 DATANG KE TOKO
+            </a>
+          </div>
+        </div>
+
+        <div class="n-card-inv p-5 md:p-6 tilt-1">
+          <div class="font-anton text-2xl uppercase mb-3">FAST REPLY WINDOW</div>
+          <div class="space-y-3 text-sm">
+            <div class="n-card p-3 flex items-center justify-between">
+              <span>Senin–Sabtu</span><span class="n-tag">09.00–21.00</span>
+            </div>
+            <div class="n-card p-3 flex items-center justify-between">
+              <span>Minggu</span><span class="n-tag">10.00–20.00</span>
+            </div>
+            <div class="n-card p-3">
+              Butuh cepet? <b>WA aja langsung.</b> Kita bales secepat kilat ⚡
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="relative z-20 border-t-4 border-black bg-white text-black">
+  <div class="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-10">
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="n-card p-5">
+        <div class="flex items-center gap-3">
+          <div class="n-card px-3 py-2">
+            <span class="font-anton text-2xl">XXX</span>
+          </div>
+          <div class="font-anton text-2xl uppercase">TRIPLE-X DISTRO</div>
+        </div>
+        <p class="mt-3 text-sm">
+          Distro lokal Tangerang. Streetwear &amp; daily fits dengan rasa premium.
+        </p>
+        <div class="mt-4 flex gap-2">
+          <span class="n-tag">IG</span>
+          <span class="n-tag">TIKTOK</span>
+          <span class="n-tag">SHOPEE</span>
+        </div>
+      </div>
+
+      <div class="n-card p-5 tilt-2">
+        <div class="font-anton text-xl uppercase mb-2">KONTAK</div>
+        <ul class="space-y-2 text-sm">
+          <li>📍 Jl. Tugu Karya I No.79, Cipondoh, Kota Tangerang</li>
+          <li>📞 <a href="#" onclick="return false" class="underline underline-offset-4">0813-1246-9449</a></li>
+          <li>💬 <a class="underline underline-offset-4" href="#" onclick="return false" target="_blank" rel="noopener">Chat WhatsApp</a></li>
+          <li>🕒 Buka setiap hari • Walk-ins welcome</li>
+        </ul>
+      </div>
+
+      <div class="n-card p-5 tilt-3">
+        <div class="font-anton text-xl uppercase mb-2">LEGAL</div>
+        <ul class="space-y-2 text-sm">
+          <li>© <span id="year">2026</span> Triple-X Distro. All rights reserved.</li>
+          <li>Designed in Neubrutalism — bold, raw, no fluff.</li>
+          <li>Made for the streets of Tangerang.</li>
+        </ul>
+        <div class="mt-4">
+          <a href="#" onclick="return false" class="n-btn !px-3 !py-2 text-xs">BACK TO TOP ↑</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8 n-card-inv p-3 text-center text-xs uppercase">
+      HARGA MASUK AKAL • STYLE NAIK • CUSTOMER BALIK LAGI
+    </div>
+  </div>
+</footer>
+
+<!-- STICKY WHATSAPP -->
+<a class="wa-sticky" href="#" onclick="return false" target="_blank" rel="noopener" aria-label="Chat WhatsApp Triple-X Distro">
+  CHAT WA
+</a>
+
+<!-- FAKE LIVE NOTIF -->
+<div class="live-notif" id="liveNotif" aria-live="polite">
+  <span class="n-tag">LIVE</span>
+  <span id="liveText" style="opacity: 1;">Sinta repeat order Streetwear 💥</span>
+</div>
+
+<script>
+  // Year
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Fake live purchases (rotate)
+  const lines = [
+    'Rizky baru saja beli Hoodie Triple-X 🔥',
+    'Dina checkout Kaos Signature ⚡',
+    'Aldi ambil paket bundle di toko 📍',
+    'Sinta repeat order Streetwear 💥',
+    'Bayu nanya size, langsung gas ✅',
+    'Nina mampir langsung & borong 👀'
+  ];
+  let i = 0;
+  const liveText = document.getElementById('liveText');
+  setInterval(() => {
+    i = (i + 1) % lines.length;
+    // small flicker
+    liveText.style.opacity = 0;
+    setTimeout(() => {
+      liveText.textContent = lines[i];
+      liveText.style.opacity = 1;
+    }, 200);
+  }, 9000);
+
+  // Simple micro-interactions: nudge buttons on scroll into view
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.animate([
+          { transform: 'translateY(6px)' },
+          { transform: 'translateY(0)' }
+        ], { duration: 180, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      }
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll('.n-btn').forEach(el => io.observe(el));
+</script>
+
+<!-- Decorative arrows / scribbles (pure CSS stickers) -->
+<svg width="0" height="0" aria-hidden="true">
+  <defs>
+    <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="1"></feDisplacementMap></filter>
+  </defs>
+</svg>
+<div aria-hidden="true" class="pointer-events-none">
+  <!-- Arrow stickers -->
+  <div class="fixed top-24 left-6 n-sticker px-3 py-2 text-xs" style="transform:rotate(-8deg)">→ DROP</div>
+  <div class="fixed top-40 right-10 n-sticker px-3 py-2 text-xs" style="transform:rotate(10deg)">NEW ↓</div>
+  <div class="fixed bottom-24 left-10 n-sticker px-3 py-2 text-xs" style="transform:rotate(-12deg)">RAW</div>
+</div>
+
+
+<script>
+(function() {
+    function triggerReveals() {
+        document.querySelectorAll('.reveal').forEach(function(el) {
+            var rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight && rect.bottom > 0) {
+                el.classList.add('in', 'is-visible');
+            }
+        });
+    }
+    // Trigger on load and after a short delay to catch timing issues
+    if (document.readyState === 'complete') {
+        triggerReveals();
+        setTimeout(triggerReveals, 100);
+    } else {
+        window.addEventListener('load', function() {
+            triggerReveals();
+            setTimeout(triggerReveals, 100);
+        });
+    }
+})();
+</script>
+</body></html>
